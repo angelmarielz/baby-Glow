@@ -25,3 +25,5 @@ public/uploads/*
 
 next-env.d.ts
 tsconfig.tsbuildinfo
+.vercel
+.env*
