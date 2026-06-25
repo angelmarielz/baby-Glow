@@ -2,11 +2,14 @@
 // 中文使用者文案在 UI 層；DB 欄位一律英文識別字以利工具支援。
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // Vercel serverless runtime needs the rhel-openssl binary alongside the
+  // local dev one.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

@@ -1,4 +1,5 @@
-import { writeFile, mkdir } from "fs/promises";
+import { writeFile, mkdir, access } from "fs/promises";
+import { constants } from "fs";
 import path from "path";
 import { customAlphabet } from "nanoid";
 
@@ -18,8 +19,9 @@ const MAX_BYTES = 8 * 1024 * 1024; // 8 MB per file
  * Saves an uploaded image file to `public/uploads/` and returns its public URL
  * path (e.g. `/uploads/abc.jpg`). Returns `null` if no file was uploaded.
  *
- * Pragmatic local-disk storage for MVP — for production you'd swap this for
- * S3 / R2 / Cloudflare Images.
+ * Pragmatic local-disk storage for MVP — for production on Vercel / Netlify
+ * you'd swap this for S3 / R2 / Vercel Blob. On serverless (read-only FS),
+ * we throw a friendly error so the user can still paste an image URL instead.
  */
 export async function saveUploadedImage(
   formField: FormDataEntryValue | null,
@@ -39,10 +41,27 @@ export async function saveUploadedImage(
   const ext = guessExtension(file.name, file.type);
   const filename = `${fileId()}${ext}`;
   const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(uploadsDir, { recursive: true });
+
+  try {
+    await mkdir(uploadsDir, { recursive: true });
+    // Probe write access — Vercel / Netlify serverless have a read-only FS
+    // except for `/tmp`, so trying to write to `public/uploads` will fail
+    // with EROFS / EACCES. We surface a friendlier message in that case.
+    await access(uploadsDir, constants.W_OK);
+  } catch {
+    throw new Error(
+      "目前部署環境不支援檔案上傳 — 請改用「貼上相片網址」欄位（例如 Imgur、Google Drive 公開連結）。",
+    );
+  }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(uploadsDir, filename), buffer);
+  try {
+    await writeFile(path.join(uploadsDir, filename), buffer);
+  } catch {
+    throw new Error(
+      "檔案儲存失敗 — 請改用「貼上相片網址」欄位（例如 Imgur、Google Drive 公開連結）。",
+    );
+  }
 
   return `/uploads/${filename}`;
 }

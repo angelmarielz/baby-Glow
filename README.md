@@ -34,20 +34,36 @@
 - **Next.js 16** — App Router、Turbopack（預設）、Server Actions
 - **React 19**
 - **TailwindCSS 4** — 透過 `@theme` 在 `globals.css` 定義 design tokens（不用 `tailwind.config`）
-- **Prisma 6** + **SQLite** — file-based DB，本機開發只要 `npm install` 就跑得起來
+- **Prisma 6** + **PostgreSQL** — 用 Neon 或 Vercel Postgres 都行；本機開發也接同一支 Postgres（也可用 docker-compose 跑本地 Postgres）
 - **Zod** — Server Action 參數驗證
 - **date-fns** — 日期運算（含華人習俗的 +30 天、+4 個月、+1 年）
 
 ## 快速開始
 
+需要一個 Postgres 連線字串（本機開發與部署都用 Postgres）。最快的方式：
+
+- **Neon**（推薦，免費 tier 慷慨）— <https://neon.tech> 註冊 → Create project → 複製 *Pooled* connection string
+- **Vercel Postgres** — 部署後在 Vercel Dashboard → Storage → Create Database 一鍵建立，自動注入 `DATABASE_URL`
+- **Supabase** — <https://supabase.com> → 新專案 → Settings > Database → 複製 Transaction pooler URL
+
+把連線字串設到 `.env`：
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
+```
+
+然後：
+
 ```bash
 # 1. 安裝依賴
 npm install
 
-# 2. 建立資料庫並套用 migration
-npx prisma migrate dev
+# 2. 把 schema 套到資料庫
+npx prisma migrate deploy
+# 第一次跑且 prisma/migrations 是空的話改用：
+npx prisma db push
 
-# 3. 灌入示範資料（包含「陳家小寶日誌」家庭、兩位寶寶、抓週活動等）
+# 3. 灌入示範資料（可選）
 npm run db:seed
 
 # 4. 啟動 dev server
@@ -57,8 +73,27 @@ npm run dev
 然後打開：
 
 - 介紹頁：<http://localhost:3000>
-- 示範家庭：<http://localhost:3000/f/demo000baby000grow000a>
+- 示範家庭（若有 seed）：<http://localhost:3000/f/demo000baby000grow000a>
 - 或自己建立：<http://localhost:3000/family/create>
+
+## 部署到 Vercel
+
+```bash
+# 一次性：登入並 link
+npm i -g vercel
+vercel login
+vercel link
+
+# 部署
+vercel deploy --prod
+```
+
+第一次部署前要先設好 production 的 `DATABASE_URL`：
+
+- 用 Vercel 內建 Postgres：Dashboard → Storage → Create Database → Postgres → 連結到專案後自動注入
+- 或自備 Neon：`vercel env add DATABASE_URL production` 後貼上連線字串
+
+部署時 `npm run build` 會自動跑 `prisma migrate deploy`，第一次部署需要先在 production DB 跑過 `prisma db push` 來建表（migration 目錄是空的時候）。
 
 ## 設計系統
 
