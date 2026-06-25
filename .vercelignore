@@ -1,0 +1,11 @@
+# Local-only files that should never be uploaded to Vercel during `vercel deploy`.
+# Vercel uploads the working directory by default — even gitignored files —
+# unless they appear here.
+
+.env
+.env.local
+.env.*.local
+prisma/dev.db
+prisma/dev.db-journal
+public/uploads/*
+!public/uploads/.gitkeep
