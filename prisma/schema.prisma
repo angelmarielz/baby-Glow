@@ -1,0 +1,227 @@
+// 寶寶成長育兒平台 — Prisma schema
+// 中文使用者文案在 UI 層；DB 欄位一律英文識別字以利工具支援。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================
+// Family & access
+// =====================================================
+
+/// 家庭群組 — 一個 token 即為編輯權限（簡化版分享：擁有連結即可協作）
+model Family {
+  id         String   @id @default(cuid())
+  name       String
+  editToken  String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  babies     Baby[]
+  members    Member[]
+}
+
+/// 家庭成員（非帳號制 — 只是名字 + 角色標籤，方便指派待辦）
+model Member {
+  id        String   @id @default(cuid())
+  familyId  String
+  family    Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  name      String
+  /// admin | member | viewer
+  role      String   @default("member")
+  /// 與寶寶的關係（媽媽 / 爸爸 / 阿嬤 / 阿公 / 姑姑…）
+  relation  String?
+
+  createdAt DateTime @default(now())
+
+  taskAssignments Task[]
+
+  @@index([familyId])
+}
+
+// =====================================================
+// Baby & growth records
+// =====================================================
+
+model Baby {
+  id            String   @id @default(cuid())
+  familyId      String
+  family        Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  name          String
+  nickname      String?
+  /// male | female | other
+  gender        String   @default("other")
+  birthDate     DateTime
+  /// HH:mm — 出生時間，做為「時辰」紀念
+  birthTime     String?
+  birthWeightG  Int?
+  birthHeightCm Float?
+  avatarUrl     String?
+
+  /// 不刪除，只封存
+  isArchived    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  events        Event[]
+  growthMetrics GrowthMetric[]
+  milestones    Milestone[]
+  diaryEntries  DiaryEntry[]
+
+  @@index([familyId])
+}
+
+model GrowthMetric {
+  id          String   @id @default(cuid())
+  babyId      String
+  baby        Baby     @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  measuredAt  DateTime
+  heightCm    Float?
+  weightG     Int?
+  headCircCm  Float?
+  note        String?
+
+  createdAt   DateTime @default(now())
+
+  @@index([babyId, measuredAt])
+}
+
+model Milestone {
+  id          String   @id @default(cuid())
+  babyId      String
+  baby        Baby     @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  /// 預設類型：first_smile / first_roll / first_tooth / first_crawl / first_stand /
+  /// first_walk / first_word / custom
+  kind        String
+  title       String
+  occurredAt  DateTime
+  description String?
+  photoUrl    String?
+
+  createdAt   DateTime @default(now())
+
+  @@index([babyId, occurredAt])
+}
+
+model DiaryEntry {
+  id        String   @id @default(cuid())
+  babyId    String
+  baby      Baby     @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  entryDate DateTime
+  text      String
+  photoUrl  String?
+  author    String?
+
+  createdAt DateTime @default(now())
+
+  @@index([babyId, entryDate])
+}
+
+// =====================================================
+// Events (custom celebrations / project records)
+// =====================================================
+
+model Event {
+  id          String   @id @default(cuid())
+  babyId      String
+  baby        Baby     @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  name        String
+  /// 對應 customs-kb.ts 的 slug（man_yue / shou_xian / zhua_zhou / zhou_sui /
+  /// san_chao / bai_ri / null=自訂活動）
+  customSlug  String?
+  eventDate   DateTime
+  location    String?
+  notes       String?
+  /// planning | done | cancelled
+  status      String   @default("planning")
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks       Task[]
+  guests      Guest[]
+  expenses    Expense[]
+  zhuaZhouItems ZhuaZhouItem[]
+
+  @@index([babyId, eventDate])
+}
+
+model Task {
+  id         String    @id @default(cuid())
+  eventId    String
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  content    String
+  assigneeId String?
+  assignee   Member?   @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  dueDate    DateTime?
+  done       Boolean   @default(false)
+  /// 同活動內排序
+  position   Int       @default(0)
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([eventId])
+}
+
+model Guest {
+  id         String   @id @default(cuid())
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  name       String
+  relation   String?
+  /// 是否已通知
+  notified   Boolean  @default(false)
+  /// pending | yes | no | maybe
+  attending  String   @default("pending")
+  note       String?
+
+  createdAt  DateTime @default(now())
+
+  @@index([eventId])
+}
+
+model Expense {
+  id            String   @id @default(cuid())
+  eventId       String
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  item          String
+  /// 預估金額（單位：分；TWD 不使用小數，但統一以分儲存避免浮點誤差）
+  plannedCents  Int      @default(0)
+  /// 實際金額（同上）
+  actualCents   Int      @default(0)
+  note          String?
+
+  createdAt     DateTime @default(now())
+
+  @@index([eventId])
+}
+
+/// 抓週用：每個物品代表寶寶未來可能的職業 / 興趣
+model ZhuaZhouItem {
+  id          String  @id @default(cuid())
+  eventId     String
+  event       Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  name        String
+  symbolism   String?
+  picked      Boolean @default(false)
+  pickOrder   Int?
+  position    Int     @default(0)
+
+  @@index([eventId])
+}

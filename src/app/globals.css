@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+/* =========================================================
+   設計系統 — 寶寶成長平台
+   靈感：溫暖奶油底、陶土橘襯線標題、苔綠表完成、金色點綴喜慶
+   ========================================================= */
+@theme {
+  /* Surfaces */
+  --color-paper: #fbf6ef;          /* 主背景：奶油米白 */
+  --color-paper-deep: #f1e7d5;     /* 強調背景：暖米黃 */
+  --color-paper-warm: #fcefe2;     /* 淡桃色襯底 */
+  --color-surface: #ffffff;         /* 卡片底色 */
+  --color-line: #ead9c4;            /* 主分隔線 */
+  --color-line-soft: #f3e6d2;       /* 較淡分隔線 */
+
+  /* Text */
+  --color-ink: #2a221b;             /* 主文字：墨灰偏暖 */
+  --color-ink-soft: #6e5d4d;        /* 副文字 */
+  --color-ink-mute: #a6967f;        /* 弱文字 / placeholder */
+
+  /* Accents — terracotta as primary */
+  --color-terracotta: #c46b3f;      /* 主色：陶土橘 */
+  --color-terracotta-deep: #a4502b; /* hover / 強調 */
+  --color-terracotta-soft: #f5d8c4; /* 標籤底色 */
+  --color-terracotta-tint: #fbece0; /* 最淡的橘，section 底色 */
+
+  --color-sage: #6b8f6f;            /* 次要色：苔綠（完成 / 健康） */
+  --color-sage-deep: #4e7152;
+  --color-sage-soft: #d9e7da;
+
+  --color-gold: #b48f4a;             /* 燙金（傳統喜慶細節） */
+  --color-gold-soft: #ead9b5;
+
+  --color-sky: #6b8aa8;              /* 天空藍（淡淡點綴） */
+  --color-sky-soft: #d6e1ec;
+
+  --color-blush: #c9849a;            /* 粉紅（女寶寶 / 柔軟細節） */
+  --color-blush-soft: #f4d8e0;
+
+  /* Typography */
+  --font-sans: var(--font-sans-tc), "PingFang TC",
+    "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), var(--font-serif-tc),
+    "Songti TC", "PMingLiU", serif;
+
+  /* Radii */
+  --radius-card: 14px;
+  --radius-soft: 10px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-soft: 0 1px 2px rgba(42, 34, 27, 0.04),
+    0 8px 24px -12px rgba(42, 34, 27, 0.08);
+  --shadow-lift: 0 4px 8px rgba(42, 34, 27, 0.06),
+    0 18px 36px -16px rgba(42, 34, 27, 0.16);
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-terracotta-soft);
+  color: var(--color-ink);
+}
+
+/* Paper grain — subtle radial colour washes */
+.bg-paper-grain {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(196, 107, 63, 0.05), transparent 35%),
+    radial-gradient(circle at 88% 8%, rgba(180, 143, 74, 0.04), transparent 38%),
+    radial-gradient(circle at 70% 90%, rgba(107, 143, 111, 0.04), transparent 42%);
+}
+
+.divider-soft {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-line) 18%,
+    var(--color-line) 82%,
+    transparent
+  );
+}
+
+/* Card primitives */
+.card-soft {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.card-flat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-soft);
+}
+
+/* Pill labels */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.pill-terracotta { background: var(--color-terracotta-soft); color: var(--color-terracotta-deep); }
+.pill-sage       { background: var(--color-sage-soft);       color: var(--color-sage-deep); }
+.pill-gold       { background: var(--color-gold-soft);       color: var(--color-gold); }
+.pill-sky        { background: var(--color-sky-soft);        color: var(--color-sky); }
+.pill-blush      { background: var(--color-blush-soft);      color: var(--color-blush); }
+.pill-muted      { background: var(--color-paper-deep);      color: var(--color-ink-soft); }
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(180deg, var(--color-terracotta) 0%, var(--color-terracotta-deep) 100%);
+  color: white;
+  transition: filter 0.15s ease, transform 0.05s ease;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 8px 18px -8px rgba(164, 80, 43, 0.45);
+}
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-primary:active { transform: translateY(1px); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  transition: background 0.15s ease;
+}
+.btn-ghost:hover { background: var(--color-terracotta-tint); }
+
+/* Eyebrow style for section headers */
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--color-terracotta);
+  font-weight: 500;
+}
+
+/* Decorative dashed semicircle for hero arcs (inspired by the budget gauge) */
+.arc-bg {
+  background-image: radial-gradient(
+    ellipse at 50% 100%,
+    var(--color-terracotta-tint) 0%,
+    var(--color-terracotta-tint) 60%,
+    transparent 65%
+  );
+}
+
+/* Animated fade in */
+@keyframes baby-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: baby-fade-up 0.5s cubic-bezier(0.16, 0.84, 0.32, 1);
+}
+
+/* Slim themed scrollbar */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-terracotta-soft) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--color-terracotta-soft) 70%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-terracotta);
+  background-clip: padding-box;
+}
+
+/* Subtle ornament under headings */
+.ornament {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: var(--color-terracotta);
+  opacity: 0.5;
+  margin-top: 6px;
+}
+
+/* Elder-friendly: respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up { animation: none !important; }
+}
+
+/* Print niceties for printable timelines / event sheets */
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  body { background: white !important; }
+}
